@@ -1,0 +1,72 @@
+package reportes;
+
+import conexion.Conexion;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ReportesDAO {
+
+    Conexion conn = new Conexion();
+
+    // --------------------------------------------------
+    // REPORTE 1: Admitidos por programa
+    // --------------------------------------------------
+    public List<String> reporteAdmitidosPorPrograma() {
+
+        List<String> lista = new ArrayList<>();
+
+        String sql = "SELECT PROGRAMA, COUNT(*) AS cantidad " +
+                     "FROM unillanos.unillanos_clean_utf8 " +
+                     "WHERE TIPO_HECHO = 'ADMITIDOS' " +
+                     "GROUP BY PROGRAMA";
+
+        try (Connection cn = conn.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String linea = "Programa: " + rs.getString("PROGRAMA")
+                        + " | Admitidos: " + rs.getInt("cantidad");
+                lista.add(linea);
+            }
+
+        } catch (Exception e) {
+            lista.add("Error: " + e);
+        }
+
+        return lista;
+    }
+
+    // --------------------------------------------------
+    // REPORTE 2: Hombres y mujeres por facultad
+    // --------------------------------------------------
+    public List<String> reporteGeneroPorFacultad() {
+
+        List<String> lista = new ArrayList<>();
+
+        String sql = "SELECT FACULTAD, " +
+                     "SUM(CASE WHEN GENERO = 'MASCULINO' THEN 1 ELSE 0 END) AS hombres, " +
+                     "SUM(CASE WHEN GENERO = 'FEMENINO' THEN 1 ELSE 0 END) AS mujeres " +
+                     "FROM unillanos.unillanos_clean_utf8 " +
+                     "GROUP BY FACULTAD";
+
+        try (Connection cn = conn.getConnection();
+             PreparedStatement ps = cn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                String linea = "Facultad: " + rs.getString("FACULTAD")
+                        + " | Hombres: " + rs.getInt("hombres")
+                        + " | Mujeres: " + rs.getInt("mujeres");
+
+                lista.add(linea);
+            }
+
+        } catch (Exception e) {
+            lista.add("Error: " + e);
+        }
+
+        return lista;
+    }
+}
